@@ -57,7 +57,7 @@
     c.addEventListener("click", e => { if (e.target === c) hide(c); });   /* the backdrop's clicks land on the dialog itself */
     c.addEventListener("cancel", e => { e.preventDefault(); hide(c); });   /* Esc: the same way out */
   });
-  /* the page shown, its mark lit; a mark clicked glides there (a script's scroll is not held by scroll-snap-stop) */
+  /* a script's scroll is not held by scroll-snap-stop */
   document.documentElement.classList.add("js");   /* a highlight waits to be drawn only where a script will draw it */
   const shown = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return;
     e.target.classList.add("seen");
@@ -72,7 +72,6 @@
   if ($(".langmenu")) { try { localStorage.setItem("proof-lang", document.documentElement.lang); } catch (e) {} }
   else { let l = null; try { l = localStorage.getItem("proof-lang"); } catch (e) {}
          if (l === "ja" || l === "zh-Hans") $$('a[href="./"]').forEach(a => a.setAttribute("href", l + "/")); }
-  /* the language menu: shut by a click elsewhere or Esc */
   const lm = $(".langmenu");
   if (lm) { addEventListener("click", e => { if (!lm.contains(e.target)) lm.open = false; });
             addEventListener("keydown", e => { if (e.key === "Escape") lm.open = false; }); }
@@ -88,16 +87,15 @@
   const PEN = { refs: ["#6f86dd", "#6f86dd"], sync: ["#5f3df5", "#7f64f7"], diff: ["#2a88f4", "#64a9f7"],
                 marks: ["#f53d81", "#f7649a"], keys: ["#c2780a", "#f7d964"], tour: ["#089b45", "#64f7a1"] };
 
-  /* a film: played once, when it is first half in view; its steps lit as it reaches them, a step clicked plays from there */
-  const films = $$("[data-film]").map(el => {
+  /* a film and its steps */
+  $$("[data-film]").forEach(el => {
     const name = el.dataset.film, list = $(`[data-steps="${name}"]`);
     if (list && PEN[name]) { list.style.setProperty("--pen-day", PEN[name][0]); list.style.setProperty("--pen-night", PEN[name][1]); }
     el.innerHTML = `<video muted playsinline preload="metadata"></video>`;
     const again = document.createElement("button"); again.className = "again"; again.type = "button"; again.innerHTML = `${REPLAY}<span>${W.Replay}</span>`;
     (list || el).after(again);
-    const v = $("video", el), src = () => `${ROOT}films/${name}-${el.dataset.look || look()}`;
+    const v = $("video", el), src = `${ROOT}films/${name}-${el.dataset.look || "light"}`;   /* the day recording, at night too */
     let steps = [], shown = -2, seen = false, frame = 0;
-    /* a step's part: from its start (the film's, for the first) to the next step's, or the film's end */
     const from = i => i === 0 ? 0 : steps[i].t, to = i => i + 1 < steps.length ? steps[i + 1].t : (v.duration || steps[i].t + 2);
     function size() {
       if (!list || !steps.length) return;
@@ -105,14 +103,8 @@
       list.style.setProperty("--cols", d.map(x => `minmax(110px, ${x.toFixed(2)}fr)`).join(" "));   /* 110 px: its words fit */
       $$("li", list).forEach((li, i) => li.style.setProperty("--h", `${Math.round(d[i] * 22)}px`));   /* 22 px a second */
     }
-    function load(keep) {
-      if (keep && el.dataset.look) return;   /* its one recording serves both appearances */
-      const t = keep ? v.currentTime : 0, playing = keep && !v.paused;
-      v.poster = src() + ".jpg"; v.src = src() + ".mp4";
-      if (keep) v.addEventListener("loadedmetadata", () => { v.currentTime = t; if (playing) v.play().catch(() => {}); }, { once: true });
-    }
-    load(false);
-    fetch(src() + ".json").then(r => r.json()).then(s => {
+    v.poster = src + ".jpg"; v.src = src + ".mp4";
+    fetch(src + ".json").then(r => r.json()).then(s => {
       steps = s;
       if (list) {
         list.innerHTML = s.map((x, i) => `<li><button data-i="${i}">${esc(STEPS[x.text] || x.text)}</button></li>`).join("");
@@ -146,15 +138,14 @@
         if (!seen && !v.paused) v.pause();
       }
     }, { threshold: 0.5 }).observe(el);
-    return { load };
   });
 
-  /* day and night: the page, and the films recorded in the matching appearance */
+  /* day and night: the page */
   function label() { const on = look() === "dark", b = $("#appearance"); b.setAttribute("aria-label", on ? W.Day : W.Night); b.title = on ? W.Day : W.Night; b.innerHTML = on ? SUN : MOON; }
   label();
   $("#appearance").onclick = () => {
     const on = look() !== "dark";
-    const turn = () => { document.body.classList.toggle("night", on); label(); films.forEach(f => f.load(true)); };
+    const turn = () => { document.body.classList.toggle("night", on); label(); };
     try { localStorage.setItem("proof-night", on ? "1" : "0"); } catch (e) {}
     if (still.matches || !document.startViewTransition) turn(); else document.startViewTransition(turn);
   };
