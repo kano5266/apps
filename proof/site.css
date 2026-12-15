@@ -41,7 +41,7 @@
   @keyframes hl-draw { to { background-size: 100% 42%; } }
   @media (prefers-reduced-motion: reduce) { html.js .hl, .seen .hl { animation: none; background-size: 100% 42%; } }
   p, footer { font-weight: 400; }   /* a paragraph read up close: the theme's 500 is a slide's, read from afar */
-  h1, h2, h3, .fix, .name p { font-variation-settings: "opsz" 12; }   /* the text cut even for titles, as Capsule's theme: wide and heavy; its weights, 700 a title and 500 text (the name 800, asked bolder) */
+  h1, h2, h3, .fix, .name p { font-variation-settings: "opsz" 12; }   /* the text cut even for titles, as Capsule's theme: wide and heavy */
   body { --lift: 4px 4px 0 var(--hard); }   /* set on body, where night sets --hard */
   :is(a.glass, button.glass, summary.glass, a.sister, .download, .pill-get):active { transform: translate(4px, 4px); --lift: 0 0 transparent; }   /* the desk's press: down onto its shadow */
   .round { -webkit-appearance: none; appearance: none; border: 0; padding: 0; cursor: pointer; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: var(--fg); }
@@ -89,8 +89,7 @@
   .steps { list-style: none; margin: 0; padding: 0; }
   .steps li button { -webkit-appearance: none; appearance: none; border: 0; background: none; font: inherit; color: var(--dim); text-align: left; cursor: pointer;
                      padding: 7px 0 7px 16px; position: relative; width: 100%; }
-  /* the steps: one bar, each step's part as long as the step lasts, filled as the film goes through it (--p), in the
-     film's colour's pen; its parts' lengths set by the script (--cols across, --h down) */
+  /* the steps: --p, --cols and --h set by the script */
   .steps { --pen: var(--pen-day, var(--tone)); }
   body.night .steps { --pen: var(--pen-night, var(--tone)); }
   .steps li button::before, .steps li button::after { content: ""; position: absolute; left: 0; top: 9px; width: 3px; border-radius: 2px; }
@@ -170,8 +169,6 @@
   .pages .hero, .pages .feature, .pages .install { height: 100vh; min-height: 0; overflow: hidden; scroll-snap-align: start; scroll-snap-stop: always; }
   .pages .wrap { width: min(1180px, calc(100% - 128px)); }
   .pages .hero { padding: 72px 0 24px; display: grid; grid-template-columns: minmax(260px, 340px) 1fr; grid-template-rows: auto auto; column-gap: 48px; align-content: center; align-items: center; }
-  /* the equation in the empty band above the content: the space over and under the content two equal rows, the
-     equation centred in the upper one, which grows past its share only when the band is too short for it */
   .pages .hero .fix { grid-column: 1 / -1; grid-row: 1; align-self: center; margin: 0; }
   @media (max-height: 800px) { .pages .hero .fix { font-size: 32px; margin-bottom: 14px; } .pages .hero .steps { --k: .7; margin-top: 18px; } }   /* 1280 by 720, Japanese's three lines of tagline: the page fits */
   .pages .hero .intro { grid-column: 1; grid-row: 2; flex-direction: column; align-items: flex-start; gap: 22px; margin: 0; align-self: end; }
